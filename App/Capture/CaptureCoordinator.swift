@@ -143,7 +143,7 @@ final class CaptureCoordinator: CaptureRequesting {
         phase = .editing
         let overlay = environment.makeOverlay()
         self.overlay = overlay
-        let options = OverlayOptions(saveAt1x: preferences.saveAt1x, showShareButton: preferences.showShareButton)
+        let options = OverlayOptions(saveAt1x: preferences.saveAt1x, showShareButton: ShareExporter.isEnabled(preferences))
         overlay.show(initial, options: options) { [weak self] action in self?.send(action) }
     }
 

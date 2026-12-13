@@ -41,6 +41,7 @@ final class RecordingStatusItem: StatusItemControlling {
 final class RecordingWindowPresenter: WindowPresenting {
     enum Window: Equatable { case preferences, about, onboarding }
     private(set) var shown: [Window] = []
+    var isOnboardingVisible = false
     func showPreferences() { shown.append(.preferences) }
     func showAbout() { shown.append(.about) }
     func showOnboarding() { shown.append(.onboarding) }

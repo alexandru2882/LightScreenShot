@@ -18,25 +18,6 @@ nonisolated struct RecordedShortcut: Equatable, Sendable {
     }
 }
 
-nonisolated extension KeyModifiers {
-    private static let PAIRS: [(KeyModifiers, NSEvent.ModifierFlags)] = [
-        (.command, .command), (.shift, .shift), (.option, .option), (.control, .control), (.function, .function),
-    ]
-
-    /// Maps AppKit modifier flags; flags without a Core counterpart (Caps Lock) are dropped.
-    init(_ flags: NSEvent.ModifierFlags) {
-        self = Self.PAIRS.reduce(into: KeyModifiers()) { result, pair in
-            if flags.contains(pair.1) { result.insert(pair.0) }
-        }
-    }
-
-    var eventModifierFlags: NSEvent.ModifierFlags {
-        Self.PAIRS.reduce(into: NSEvent.ModifierFlags()) { result, pair in
-            if contains(pair.0) { result.insert(pair.1) }
-        }
-    }
-}
-
 nonisolated extension MenuShortcut {
     /// Standard macOS symbol order: Control, Option, Shift, Command.
     private static let SYMBOLS: [(NSEvent.ModifierFlags, String)] = [

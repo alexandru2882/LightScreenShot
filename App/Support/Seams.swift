@@ -75,6 +75,9 @@ protocol WindowPresenting: AnyObject {
     func showAbout()
     /// Screen Recording explanation, Grant Access, Quit & Reopen, launch at login (plan §3.10).
     func showOnboarding()
+    /// True while the onboarding window is on screen; reopening the app then brings onboarding
+    /// forward instead of capturing (A6).
+    var isOnboardingVisible: Bool { get }
 }
 
 /// Shows an `AppError` to the user (plan §3.11). Real implementation: `AlertPresenter`.

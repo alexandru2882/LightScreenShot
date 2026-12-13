@@ -14,18 +14,6 @@ extension KeyInput {
     }
 }
 
-extension KeyModifiers {
-    /// The Core mirror of the AppKit flags; Caps Lock and other flags are dropped.
-    init(_ flags: NSEvent.ModifierFlags) {
-        let pairs: [(NSEvent.ModifierFlags, KeyModifiers)] = [
-            (.command, .command), (.shift, .shift), (.option, .option), (.control, .control), (.function, .function),
-        ]
-        self = pairs.reduce(into: KeyModifiers()) { result, pair in
-            if flags.contains(pair.0) { result.insert(pair.1) }
-        }
-    }
-}
-
 /// Editing commands sent to the open text box (plan §4.5 table; the app has no Edit menu).
 enum TextEditCommand: Equatable, Sendable {
     case copy, cut, paste, selectAll, undo, redo

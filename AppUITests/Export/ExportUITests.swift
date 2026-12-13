@@ -144,7 +144,8 @@ struct ExportFlow {
 /// Identifiers the overlay and status menu are expected to expose (plan §4.6: every button has
 /// one). Keep in sync with the Capture + Overlay and Shell modules.
 enum ExportUIIdentifiers {
-    static let overlay = "overlay.view"
-    static let closeButton = "toolbar.action.close"
-    static let captureMenuItem = "statusMenu.capture"
+    // Must match OverlayView ("overlay" group), ActionToolbarView and StatusMenuBuilder.ID.
+    static let overlay = "overlay"
+    static let closeButton = "overlay.action.close"
+    static let captureMenuItem = "statusMenu.takeScreenshot"
 }

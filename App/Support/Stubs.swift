@@ -20,6 +20,7 @@ struct NoopExporter: ExportActionPerforming {
 }
 
 final class NoopWindowPresenter: WindowPresenting {
+    var isOnboardingVisible: Bool { false }
     func showPreferences() { Log.lifecycle.info("show preferences; stub presenter") }
     func showAbout() { Log.lifecycle.info("show about; stub presenter") }
     func showOnboarding() { Log.lifecycle.info("show onboarding; stub presenter") }

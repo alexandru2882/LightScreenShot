@@ -24,9 +24,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Opening the app again (Finder, Spotlight, `open`) takes a screenshot (report §2.2).
+    /// Opening the app again (Finder, Spotlight, `open`) takes a screenshot (report §2.2),
+    /// except while onboarding is showing: then onboarding comes forward instead (A6).
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        environment.capture.requestCapture(from: .reopen)
+        if environment.windows.isOnboardingVisible {
+            environment.windows.showOnboarding()
+        } else {
+            environment.capture.requestCapture(from: .reopen)
+        }
         return false
     }
 

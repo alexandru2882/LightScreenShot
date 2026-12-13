@@ -5,7 +5,7 @@ import Testing
 
 @Suite("AppEnvironment")
 struct AppEnvironmentTests {
-    @Test func liveEnvironmentBuildsWithStubsAndIsIdle() {
+    @Test func liveEnvironmentBuildsAndIsIdle() {
         let environment = AppEnvironment.live(options: .standard)
         #expect(!environment.capture.isActive)
     }

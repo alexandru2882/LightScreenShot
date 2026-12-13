@@ -35,6 +35,16 @@ struct AppDelegateTests {
         #expect(fakes.capture.requests == [.reopen])
     }
 
+    @Test func reopenWhileOnboardingIsVisibleShowsOnboardingInsteadOfCapturing() {
+        let fakes = SeamFakes()
+        fakes.windows.isOnboardingVisible = true
+        let delegate = AppDelegate(environment: fakes.environment())
+        let handled = delegate.applicationShouldHandleReopen(NSApplication.shared, hasVisibleWindows: true)
+        #expect(fakes.capture.requests.isEmpty)
+        #expect(fakes.windows.shown == [.onboarding])
+        #expect(handled == false)
+    }
+
     @Test func startCaptureArgumentRequestsCaptureAtLaunch() {
         let fakes = SeamFakes()
         let options = LaunchOptions.parse(arguments: ["App", "-UITestStartCapture"], environment: [:])
