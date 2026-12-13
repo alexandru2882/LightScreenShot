@@ -36,7 +36,14 @@ final class OverlayView: NSView {
         chrome = SelectionChromeView(frame: bounds)
         super.init(frame: bounds)
         [imageView, canvas, dim, chrome].forEach(addSubview)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.group)
+        setAccessibilityIdentifier(Self.ACCESSIBILITY_ID)
+        setAccessibilityLabel("Screenshot overlay")
     }
+
+    /// UI tests find overlays by this identifier; the accessibility value is the size badge text.
+    static let ACCESSIBILITY_ID = "overlay"
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
@@ -68,6 +75,7 @@ final class OverlayView: NSView {
         let rect = selectionRect(in: state)
         let badge = rect.map { SizeBadge.text(for: $0, scale: capture.scale, saveAt1x: options.saveAt1x) }
         chrome.model = SelectionChromeModel(selection: rect, badgeText: badge, brush: brush(in: state))
+        setAccessibilityValue(badge ?? "")
     }
 
     /// The selection rect when this screen owns the selection.
