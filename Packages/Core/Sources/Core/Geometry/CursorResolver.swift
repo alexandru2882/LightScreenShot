@@ -18,16 +18,18 @@ public enum CursorResolver {
     ///   - selection: the selection on this screen, if any.
     ///   - gesture: the selection-mode gesture in progress, if any.
     ///   - tool: the active tool; `nil` = selection mode.
-    ///   - isOverTextBox: pointer is over the open text box (text tool only; closed hand to drag it).
+    ///   - isOverTextBox: pointer is over the open text box's drag margin (text tool only; open hand).
+    ///   - isDraggingTextBox: the open text box is being dragged (text tool only; closed hand, plan §4.8).
     public static func cursor(
         at p: CGPoint,
         selection: Selection?,
         gesture: SelectionGesture?,
         tool: Tool?,
-        isOverTextBox: Bool = false
+        isOverTextBox: Bool = false,
+        isDraggingTextBox: Bool = false
     ) -> CursorKind {
         if let tool {
-            return toolCursor(tool, isOverTextBox: isOverTextBox)
+            return toolCursor(tool, isOverTextBox: isOverTextBox, isDraggingTextBox: isDraggingTextBox)
         }
         if let gesture {
             return gestureCursor(gesture)
@@ -39,9 +41,10 @@ public enum CursorResolver {
         }
     }
 
-    private static func toolCursor(_ tool: Tool, isOverTextBox: Bool) -> CursorKind {
+    private static func toolCursor(_ tool: Tool, isOverTextBox: Bool, isDraggingTextBox: Bool) -> CursorKind {
         guard tool == .text else { return .brush }
-        return isOverTextBox ? .closedHand : .crosshair
+        if isDraggingTextBox { return .closedHand }
+        return isOverTextBox ? .openHand : .crosshair
     }
 
     private static func gestureCursor(_ gesture: SelectionGesture) -> CursorKind {

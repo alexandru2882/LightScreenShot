@@ -43,11 +43,25 @@ import Testing
         #expect(CursorResolver.cursor(at: p, selection: Self.selection, gesture: nil, tool: tool) == .brush)
     }
 
-    @Test func textToolUsesCrosshairOrClosedHandOverBox() {
+    @Test func textToolUsesCrosshairAwayFromBox() {
         let p = CGPoint(x: 150, y: 150)
         #expect(CursorResolver.cursor(at: p, selection: Self.selection, gesture: nil, tool: .text) == .crosshair)
+    }
+
+    /// Plan §4.8: the 6 pt margin shows the open hand; dragging it moves the box (closed hand).
+    @Test func textToolShowsOpenHandHoveringBoxMargin() {
+        let p = CGPoint(x: 150, y: 150)
         #expect(
             CursorResolver.cursor(
-                at: p, selection: Self.selection, gesture: nil, tool: .text, isOverTextBox: true) == .closedHand)
+                at: p, selection: Self.selection, gesture: nil, tool: .text, isOverTextBox: true) == .openHand)
+    }
+
+    @Test(arguments: [false, true])
+    func textToolShowsClosedHandWhileDraggingBox(_ isOverTextBox: Bool) {
+        let p = CGPoint(x: 150, y: 150)
+        #expect(
+            CursorResolver.cursor(
+                at: p, selection: Self.selection, gesture: nil, tool: .text,
+                isOverTextBox: isOverTextBox, isDraggingTextBox: true) == .closedHand)
     }
 }
