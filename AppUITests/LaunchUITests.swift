@@ -12,7 +12,7 @@ final class LaunchUITests: XCTestCase {
     @MainActor
     func testAppLaunchesAsAccessoryWithTestHooks() {
         let app = XCUIApplication()
-        app.launchArguments = ["-UITestFakeCapture", "-UITestPermission", "granted", "-UITestResetDefaults"]
+        app.launchArguments = ["-UITestFakeCapture", "-UITestPermission", "granted", "-UITestResetDefaults", "-UITestStubLoginItem"]
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: Self.LAUNCH_TIMEOUT)
             || app.wait(for: .runningBackground, timeout: Self.LAUNCH_TIMEOUT))
