@@ -42,4 +42,18 @@ struct SavePanelConfigurationTests {
         #expect(panel.nameFieldStringValue == "Screenshot at X.jpg")
         #expect(accessory.popUp.indexOfSelectedItem == StoredImageFormat.allCases.firstIndex(of: .jpeg))
     }
+
+    @Test func choosingInThePopUpUpdatesThePanel() throws {
+        let panel = NSSavePanel()
+        SavePanelConfiguration.apply(to: panel, suggestedName: "Screenshot at X.jpg", kind: .jpeg)
+        let accessory = SaveFormatAccessory(panel: panel, kind: .jpeg)
+        let pngIndex = try #require(StoredImageFormat.allCases.firstIndex(of: .png))
+
+        accessory.popUp.selectItem(at: pngIndex)
+        accessory.popUp.sendAction(accessory.popUp.action, to: accessory.popUp.target)
+
+        #expect(accessory.kind == .png)
+        #expect(panel.nameFieldStringValue == "Screenshot at X.png")
+        #expect(accessory.view.frame.width > 0)
+    }
 }

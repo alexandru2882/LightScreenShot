@@ -1,3 +1,4 @@
+import AppKit
 import Core
 import Foundation
 import Testing
@@ -75,5 +76,23 @@ struct ShareExporterTests {
 
         #expect(frame.origin == CGPoint(x: Self.ANCHOR.midX, y: Self.ANCHOR.minY))
         #expect(frame.size == ShareAnchorPanel.SIZE)
+    }
+
+    @Test func anchorPanelIsAnInvisibleFloatingPanel() {
+        let panel = ShareAnchorPanel(anchor: Self.ANCHOR)
+
+        #expect(panel.frame == ShareAnchorPanel.frame(for: Self.ANCHOR))
+        #expect(panel.level == .floating)
+        #expect(!panel.isOpaque)
+        #expect(panel.backgroundColor == .clear)
+        #expect(!panel.hasShadow)
+        #expect(!panel.isReleasedWhenClosed)
+        #expect(panel.contentView === panel.anchorView)
+    }
+
+    @Test func pickerCallbackWithoutAPendingShareIsIgnored() {
+        let picker = SystemSharePicker()
+
+        picker.sharingServicePicker(NSSharingServicePicker(items: []), didChoose: nil)
     }
 }
