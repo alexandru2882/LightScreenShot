@@ -12,9 +12,7 @@ final class OnboardingUITests: XCTestCase {
         defer { app.terminate() }
 
         let onboarding = app.windows[ShellUI.ID.onboardingWindow]
-        guard onboarding.waitForExistence(timeout: ShellUI.TIMEOUT) else {
-            throw XCTSkip("onboarding window not shown (WindowPresenter not wired yet)")
-        }
+        XCTAssertTrue(onboarding.waitForExistence(timeout: ShellUI.TIMEOUT), "onboarding window not shown on first run")
         XCTAssertTrue(onboarding.descendants(matching: .any)[ShellUI.ID.onboardingPermissionStep].exists)
         XCTAssertTrue(onboarding.buttons[ShellUI.ID.onboardingGrantAccess].isEnabled)
         XCTAssertTrue(onboarding.descendants(matching: .any)[ShellUI.ID.onboardingLoginItemStep].exists)

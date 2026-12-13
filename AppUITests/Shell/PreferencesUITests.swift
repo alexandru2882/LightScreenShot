@@ -24,7 +24,7 @@ final class PreferencesUITests: XCTestCase {
         }
     }
 
-    /// Needs the Capture + Overlay module: skipped until the overlay appears.
+    /// M6 `changeFormatToJPEGAffectsSavePanel`.
     @MainActor
     func testChangeFormatToJPEGAffectsSavePanel() throws {
         let app = ShellUI.launch()
@@ -44,20 +44,14 @@ final class PreferencesUITests: XCTestCase {
         prefs.typeKey("w", modifierFlags: .command)
 
         try ShellUI.chooseStatusMenuItem(ShellUI.ID.menuTakeScreenshot, in: app)
-        let overlay = app.windows.matching(NSPredicate(format: "identifier BEGINSWITH 'overlay'")).firstMatch
-        guard overlay.waitForExistence(timeout: ShellUI.TIMEOUT) else {
-            throw XCTSkip("overlay not available yet (Capture + Overlay module)")
-        }
-        let start = overlay.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3))
-        let end = overlay.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.6))
-        start.press(forDuration: 0.1, thenDragTo: end)
+        // The overlay panel itself is an AX dialog, so find the save panel by its name field.
+        let flow = ExportFlow(launched: app)
+        let overlay = try flow.selectOnOverlay()
         overlay.typeKey("s", modifierFlags: .command)
 
-        let savePanel = app.sheets.firstMatch.exists ? app.sheets.firstMatch : app.dialogs.firstMatch
-        XCTAssertTrue(savePanel.waitForExistence(timeout: ShellUI.TIMEOUT))
-        let name = savePanel.textFields.firstMatch.value as? String ?? ""
+        let name = try flow.savePanelNameField().value as? String ?? ""
         XCTAssertTrue(name.lowercased().hasSuffix(".jpg") || name.lowercased().hasSuffix(".jpeg"), name)
-        savePanel.typeKey(.escape, modifierFlags: [])
+        app.typeKey(.escape, modifierFlags: [])
     }
 }
 

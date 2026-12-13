@@ -25,6 +25,8 @@ final class OverlayView: NSView {
     /// Last pointer position over this view, for the brush circle.
     var pointer: CGPoint?
     var trackingArea: NSTrackingArea?
+    /// The selection as an accessibility child (frame = selection rect); nil without a selection.
+    private var selectionElement: NSAccessibilityElement?
 
     init(capture: CapturedDisplay) {
         self.displayID = capture.screen.displayID
@@ -44,6 +46,9 @@ final class OverlayView: NSView {
 
     /// UI tests find overlays by this identifier; the accessibility value is the size badge text.
     static let ACCESSIBILITY_ID = "overlay"
+    /// The selection child element; its frame is the selection rect.
+    static let SELECTION_ACCESSIBILITY_ID = "overlay.selection"
+    static let SELECTION_ACCESSIBILITY_LABEL = "Selection"
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
@@ -66,7 +71,13 @@ final class OverlayView: NSView {
         canvas.annotations = state.annotations(on: displayID)
         let rect = selectionRect(in: state)
         dim.hole = rect
+        updateSelectionElement(rect)
         refreshChrome()
+    }
+
+    override func accessibilityChildren() -> [Any]? {
+        let children = super.accessibilityChildren() ?? []
+        return selectionElement.map { children + [$0] } ?? children
     }
 
     /// Recomputes the chrome from the last state and the pointer (also on mouse moves).
@@ -86,6 +97,25 @@ final class OverlayView: NSView {
 
     private func selectionRect(in state: EditorState) -> CGRect? {
         selectionState(in: state)?.selection?.rect
+    }
+
+    private func updateSelectionElement(_ rect: CGRect?) {
+        guard let rect else {
+            selectionElement = nil
+            return
+        }
+        let element = selectionElement ?? Self.makeSelectionElement(parent: self)
+        element.setAccessibilityFrameInParentSpace(rect)
+        selectionElement = element
+    }
+
+    private static func makeSelectionElement(parent: NSView) -> NSAccessibilityElement {
+        let element = NSAccessibilityElement()
+        element.setAccessibilityRole(.group)
+        element.setAccessibilityIdentifier(SELECTION_ACCESSIBILITY_ID)
+        element.setAccessibilityLabel(SELECTION_ACCESSIBILITY_LABEL)
+        element.setAccessibilityParent(parent)
+        return element
     }
 
     private func brush(in state: EditorState) -> BrushCircle? {

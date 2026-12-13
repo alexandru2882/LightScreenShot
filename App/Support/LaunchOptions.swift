@@ -13,6 +13,7 @@ nonisolated struct LaunchOptions: Equatable, Sendable {
     static let PERMISSION_ARGUMENT = "-UITestPermission"
     static let RESET_DEFAULTS_ARGUMENT = "-UITestResetDefaults"
     static let START_CAPTURE_ARGUMENT = "-UITestStartCapture"
+    static let STUB_LOGIN_ITEM_ARGUMENT = "-UITestStubLoginItem"
     /// Set by Xcode in a process that hosts a unit-test bundle.
     static let TEST_HOST_ENVIRONMENT_KEYS = ["XCTestConfigurationFilePath", "XCTestBundlePath", "XCTestSessionIdentifier"]
 
@@ -24,12 +25,15 @@ nonisolated struct LaunchOptions: Equatable, Sendable {
     let resetDefaults: Bool
     /// Start a capture right after launch.
     let startCapture: Bool
+    /// Replace `SMAppService` with a login item that is never registered, so UI runs leave no
+    /// login item behind (plan §6.1).
+    let stubLoginItem: Bool
     /// The process only hosts unit tests: start no services (status item, hotkey, onboarding).
     let isHostedByUnitTests: Bool
 
     static let standard = LaunchOptions(
         useFakeCapture: false, permissionOverride: nil, resetDefaults: false, startCapture: false,
-        isHostedByUnitTests: false)
+        stubLoginItem: false, isHostedByUnitTests: false)
 
     /// Options for this process.
     static var current: LaunchOptions {
@@ -47,6 +51,7 @@ nonisolated struct LaunchOptions: Equatable, Sendable {
             permissionOverride: value(after: PERMISSION_ARGUMENT, in: arguments).flatMap(PermissionOverride.init(rawValue:)),
             resetDefaults: arguments.contains(RESET_DEFAULTS_ARGUMENT),
             startCapture: arguments.contains(START_CAPTURE_ARGUMENT),
+            stubLoginItem: arguments.contains(STUB_LOGIN_ITEM_ARGUMENT),
             isHostedByUnitTests: TEST_HOST_ENVIRONMENT_KEYS.contains { environment[$0] != nil })
     }
 

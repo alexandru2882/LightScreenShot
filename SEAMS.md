@@ -23,7 +23,8 @@ The authoritative design is `ImplementationPlan.md` (§3 architecture, §4 detai
 - When the app hosts unit tests (`LaunchOptions.isHostedByUnitTests`), `AppDelegate` starts no
   services; tests build what they need from fakes.
 - Debug-only launch arguments (plan §6.3) are parsed by `LaunchOptions`:
-  `-UITestFakeCapture`, `-UITestPermission granted|denied`, `-UITestResetDefaults`, `-UITestStartCapture`.
+  `-UITestFakeCapture`, `-UITestPermission granted|denied`, `-UITestResetDefaults`, `-UITestStartCapture`,
+  `-UITestStubLoginItem` (never-registered login item, so UI runs leave no login item behind).
 - Errors: every module reports failures as `AppError` (`App/Support/AppError.swift`, plan §3.11),
   with `AppError(CaptureError)`, `AppError(FlattenError)`, `AppError(EncodeError)` and
   `AppError.wrapping(_:fallback:)` for mapping. Log with `Log.capture`, `Log.export`, `Log.hotkey`,

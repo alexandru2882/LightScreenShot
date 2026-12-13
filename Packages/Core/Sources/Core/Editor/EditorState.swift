@@ -69,9 +69,24 @@ public struct EditorState: Sendable {
         screens: [CGDirectDisplayID: CGRect],
         color: RGBAColor
     ) -> EditorState {
+        initial(
+            captures: captures, screens: screens, color: color,
+            lineWidth: CoreConstants.DEFAULT_LINE_WIDTH, fontSize: CoreConstants.DEFAULT_FONT_SIZE)
+    }
+
+    /// Session start carrying the width and font size of the previous session of this app run
+    /// (plan §3.8, §10 #5: they last until quit and are never saved), clamped to their ranges.
+    public static func initial(
+        captures: [CGDirectDisplayID: CapturedDisplay],
+        screens: [CGDirectDisplayID: CGRect],
+        color: RGBAColor,
+        lineWidth: CGFloat,
+        fontSize: CGFloat
+    ) -> EditorState {
         EditorState(
             captures: captures, screenBounds: screens, selection: nil, tool: nil, color: color,
-            lineWidth: CoreConstants.DEFAULT_LINE_WIDTH, fontSize: CoreConstants.DEFAULT_FONT_SIZE,
+            lineWidth: lineWidth.clamped(to: CoreConstants.LINE_WIDTH_RANGE),
+            fontSize: fontSize.clamped(to: CoreConstants.FONT_SIZE_RANGE),
             history: History(AnnotationDocument.empty), textDraft: nil, pointer: nil, activeDisplayID: nil)
     }
 

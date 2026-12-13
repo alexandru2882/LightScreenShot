@@ -26,7 +26,7 @@ struct AppEnvironment {
     static func live(options: LaunchOptions) -> AppEnvironment {
         let preferences = PreferencesStore(defaults: makeDefaults(options: options))
         let permission = makePermission(options: options)
-        let launchAtLogin = LaunchAtLoginService()
+        let launchAtLogin = makeLaunchAtLogin(options: options)
         // WindowPresenter needs the narrower editing protocol; the same controller is the HotkeyService.
         let hotkey = HotkeyController(backend: KeyboardShortcutsBackend())
         let windows = WindowPresenter(
@@ -56,6 +56,11 @@ struct AppEnvironment {
         }
         suite.removePersistentDomain(forName: UI_TEST_DEFAULTS_SUITE)
         return suite
+    }
+
+    /// A never-registered stub under `-UITestStubLoginItem` (Debug only), else `SMAppService`.
+    private static func makeLaunchAtLogin(options: LaunchOptions) -> any LaunchAtLoginControlling {
+        options.stubLoginItem ? StubLaunchAtLogin() : LaunchAtLoginService()
     }
 
     /// The `-UITestPermission` override (Debug only, see `LaunchOptions`), else the real

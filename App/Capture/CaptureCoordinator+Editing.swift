@@ -55,15 +55,25 @@ extension CaptureCoordinator {
     }
 
     private func runExport(_ action: ExportAction, request: ExportRequest, restoresFocus: Bool) async {
-        var failure: AppError?
+        let result: Result<ExportOutcome, AppError>
         do {
             let outcome = try await exporter.perform(action, request: request)
             Log.export.info("export \(String(describing: action), privacy: .public) \(String(describing: outcome), privacy: .public)")
+            result = .success(outcome)
         } catch {
-            failure = error
+            result = .failure(error)
         }
         setPhase(.idle)
-        if let failure { present(failure) }
-        if restoresFocus { environment.activation.restorePreviousApp() }
+        if case .failure(let failure) = result { present(failure) }
+        if restoresFocus && !Self.chosenServiceOwnsFocus(action, result) {
+            environment.activation.restorePreviousApp()
+        }
+    }
+
+    /// A chosen share service (AirDrop, Messages, Mail…) presents its own UI in this process after
+    /// the picker returns; re-activating the previous app would bury it.
+    private static func chosenServiceOwnsFocus(_ action: ExportAction, _ result: Result<ExportOutcome, AppError>) -> Bool {
+        guard case .share = action, case .success(.completed) = result else { return false }
+        return true
     }
 }

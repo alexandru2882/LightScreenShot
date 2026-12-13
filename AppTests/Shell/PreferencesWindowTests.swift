@@ -74,6 +74,54 @@ struct PreferencesHotkeyTests {
     }
 }
 
+/// §4.1: open windows reflect live status after the user comes back from System Settings.
+@Suite("Live status on reactivation", .serialized)
+@MainActor
+struct ReactivationRefreshTests {
+    @Test func openPreferencesRereadsLoginItemAndPermissionWhenAppBecomesActive() throws {
+        let fixture = PresenterFixture(permissionGranted: false)
+        defer { fixture.closeAll() }
+        fixture.launchAtLogin.status = .requiresApproval
+        fixture.presenter.showPreferences()
+        let model = try #require(fixture.presenter.preferencesModel)
+        #expect(model.loginItem.message == LoginItemModel.REQUIRES_APPROVAL_MESSAGE)
+
+        fixture.launchAtLogin.status = .enabled
+        fixture.permission.isGranted = true
+        fixture.notifications.post(name: NSApplication.didBecomeActiveNotification, object: NSApp)
+
+        #expect(model.loginItem.isEnabled)
+        #expect(model.loginItem.message == nil)
+        #expect(model.isScreenRecordingGranted)
+    }
+
+    @Test func openOnboardingRereadsPermissionWhenAppBecomesActive() throws {
+        let fixture = PresenterFixture(permissionGranted: false)
+        defer { fixture.closeAll() }
+        fixture.presenter.showOnboarding()
+        let model = try #require(fixture.presenter.onboardingModel)
+        #expect(!model.isGranted)
+
+        fixture.permission.isGranted = true
+        fixture.notifications.post(name: NSApplication.didBecomeActiveNotification, object: NSApp)
+
+        #expect(model.isGranted)
+    }
+
+    @Test func closedWindowsAreNotRefreshed() throws {
+        let fixture = PresenterFixture(permissionGranted: false)
+        defer { fixture.closeAll() }
+        fixture.presenter.showPreferences()
+        let model = try #require(fixture.presenter.preferencesModel)
+        try #require(fixture.presenter.preferencesWindow).close()
+
+        fixture.permission.isGranted = true
+        fixture.notifications.post(name: NSApplication.didBecomeActiveNotification, object: NSApp)
+
+        #expect(!model.isScreenRecordingGranted)
+    }
+}
+
 /// D3: the app stays `.accessory` and activates for its windows.
 @Suite("Preferences activation", .serialized)
 @MainActor

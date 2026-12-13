@@ -1135,6 +1135,7 @@ Acceptance: `make dist` on a clean checkout produces a self-signed DMG; `codesig
 | `-UITestPermission granted\|denied` | Inject a fake permission checker |
 | `-UITestResetDefaults` | Use a fresh, suite-named `UserDefaults` |
 | `-UITestStartCapture` | Start a capture right after launch |
+| `-UITestStubLoginItem` | Inject a login item that is never registered (UI runs must not register the test build with `SMAppService`) |
 
 ### 6.4 Coverage gate
 

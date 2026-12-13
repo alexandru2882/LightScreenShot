@@ -3,9 +3,9 @@ import XCTest
 
 /// Export flows through the overlay with the fake capture (plan §5 M5, §6.3).
 ///
-/// They depend on the overlay (Capture + Overlay module) exposing the accessibility identifiers in
-/// `ExportUIIdentifiers`; until it does, each test skips instead of failing. They need
-/// Accessibility / automation approval and run only with `./scripts/test.sh --ui`.
+/// They rely on the overlay exposing the accessibility identifiers in `ExportUIIdentifiers`; a
+/// missing overlay or save panel fails the test. They need Accessibility / automation approval
+/// and run only with `./scripts/test.sh --ui`.
 final class ExportUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -84,7 +84,9 @@ struct ExportFlow {
     static let DEFAULT_NAME_PREFIX = "Screenshot at "
     private static let LAUNCH_ARGUMENTS = [
         "-UITestFakeCapture", "-UITestPermission", "granted", "-UITestResetDefaults", "-UITestStartCapture",
+        "-UITestStubLoginItem",
     ]
+    private static let BADGE_PATTERN = "^[0-9]+x[0-9]+$"
     private static let DRAG_PRESS: TimeInterval = 0.1
     private static let SELECTION_START = CGVector(dx: 0.3, dy: 0.3)
     private static let SELECTION_END = CGVector(dx: 0.6, dy: 0.6)
@@ -95,6 +97,11 @@ struct ExportFlow {
     init() {
         app = XCUIApplication()
         app.launchArguments = Self.LAUNCH_ARGUMENTS
+    }
+
+    /// Drives an app another helper already launched.
+    init(launched app: XCUIApplication) {
+        self.app = app
     }
 
     /// Launches with `-UITestStartCapture` and drags a selection on the overlay.
@@ -115,8 +122,7 @@ struct ExportFlow {
         let field = dialog.textFields[Self.SAVE_PANEL_NAME_FIELD]
         if field.waitForExistence(timeout: Self.UI_TIMEOUT) { return field }
         let anyField = dialog.textFields.firstMatch
-        guard anyField.exists else { throw XCTSkip("save panel not reachable by XCUITest") }
-        return anyField
+        return try XCTUnwrap(anyField.exists ? anyField : nil, "save panel name field not found")
     }
 
     /// Saves once into `folder` through Go to Folder (Cmd+Shift+G).
@@ -130,14 +136,17 @@ struct ExportFlow {
         XCTAssertTrue(app.dialogs.firstMatch.waitForNonExistence(timeout: Self.UI_TIMEOUT))
     }
 
-    private func selectOnOverlay() throws -> XCUIElement {
-        let overlay = app.descendants(matching: .any)[ExportUIIdentifiers.overlay].firstMatch
-        guard overlay.waitForExistence(timeout: Self.UI_TIMEOUT) else {
-            throw XCTSkip("overlay with identifier '\(ExportUIIdentifiers.overlay)' not available yet")
-        }
-        let start = overlay.coordinate(withNormalizedOffset: Self.SELECTION_START)
-        start.press(forDuration: Self.DRAG_PRESS, thenDragTo: overlay.coordinate(withNormalizedOffset: Self.SELECTION_END))
-        return overlay
+    /// Waits for the overlay, drags a selection and waits until the size badge shows it.
+    func selectOnOverlay() throws -> XCUIElement {
+        let overlay = app.groups[ExportUIIdentifiers.overlay].firstMatch
+        let isShown = overlay.waitForExistence(timeout: Self.UI_TIMEOUT)
+        let element = try XCTUnwrap(isShown ? overlay : nil, "overlay '\(ExportUIIdentifiers.overlay)' did not appear")
+        let start = element.coordinate(withNormalizedOffset: Self.SELECTION_START)
+        start.press(forDuration: Self.DRAG_PRESS, thenDragTo: element.coordinate(withNormalizedOffset: Self.SELECTION_END))
+        let badge = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value MATCHES %@", Self.BADGE_PATTERN), object: element)
+        XCTAssertEqual(XCTWaiter().wait(for: [badge], timeout: Self.UI_TIMEOUT), .completed, "no selection after the drag")
+        return element
     }
 }
 

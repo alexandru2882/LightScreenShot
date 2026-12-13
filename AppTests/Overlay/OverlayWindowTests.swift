@@ -42,6 +42,66 @@ struct OverlayWindowTests {
         #expect(actions == [.activateDisplay(TestDisplays.offscreenPrimary.displayID)])
     }
 
+    /// An open text box keeps keyboard focus when the mouse crosses onto another display.
+    @Test func pointerEnteredOnAnotherDisplayKeepsTheTextBoxWindowKey() throws {
+        let first = TestDisplays.offscreenPrimary
+        let second = TestDisplays.offscreenSecondary
+        let firstView = OverlayView(capture: try #require(FakeDisplays.capture(first)))
+        let secondView = OverlayView(capture: try #require(FakeDisplays.capture(second)))
+        let screens = [first.displayID: firstView.bounds, second.displayID: secondView.bounds]
+        let point = CGPoint(x: 40, y: 40)
+        let editing = [
+            EditorAction.selectTool(.text),
+            .mouseDown(displayID: first.displayID, point: point, clickCount: 1),
+            .mouseUp(point),
+        ].reduce(EditorState.initial(captures: [:], screens: screens, color: .defaultRed)) {
+            EditorReducer.reduce($0, $1).state
+        }
+        try #require(editing.textDraft?.displayID == first.displayID)
+        var keyRequests: [CGDirectDisplayID] = []
+        var actions: [EditorAction] = []
+        for view in [firstView, secondView] {
+            view.requestKey = { [id = view.displayID] _ in keyRequests.append(id) }
+            view.onAction = { actions.append($0) }
+            view.render(editing, options: OverlayOptions(saveAt1x: false, showShareButton: false))
+        }
+
+        secondView.pointerEntered()
+        #expect(keyRequests.isEmpty)
+        #expect(actions.isEmpty)
+
+        firstView.pointerEntered()
+        #expect(keyRequests == [first.displayID])
+    }
+
+    /// UI tests read the selection's frame (movement, full screen) from this child element.
+    @Test func selectionIsExposedAsAnAccessibilityChildWithItsFrame() throws {
+        let display = try #require(FakeDisplays.capture(TestDisplays.offscreenPrimary))
+        let view = OverlayView(capture: display)
+        let options = OverlayOptions(saveAt1x: false, showShareButton: false)
+        let id = TestDisplays.offscreenPrimary.displayID
+        let empty = EditorState.initial(captures: [id: display], screens: [id: view.bounds], color: .defaultRed)
+        func selectionElement() -> NSAccessibilityElement? {
+            (view.accessibilityChildren() ?? []).compactMap { $0 as? NSAccessibilityElement }
+                .first { $0.accessibilityIdentifier() == OverlayView.SELECTION_ACCESSIBILITY_ID }
+        }
+
+        view.render(empty, options: options)
+        #expect(selectionElement() == nil)
+
+        let selected = [
+            EditorAction.mouseDown(displayID: id, point: CGPoint(x: 10, y: 10), clickCount: 1),
+            .mouseDragged(CGPoint(x: 110, y: 60)),
+            .mouseUp(CGPoint(x: 110, y: 60)),
+        ].reduce(empty) { EditorReducer.reduce($0, $1).state }
+        view.render(selected, options: options)
+        let element = try #require(selectionElement())
+        #expect(element.accessibilityFrameInParentSpace() == CGRect(x: 10, y: 10, width: 100, height: 50))
+
+        view.render(empty, options: options)
+        #expect(selectionElement() == nil)
+    }
+
     @Test func viewLayersAreOrderedImageAnnotationsDimChrome() throws {
         let display = try #require(FakeDisplays.capture(TestDisplays.offscreenPrimary))
         let view = OverlayView(capture: display)

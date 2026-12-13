@@ -52,14 +52,15 @@ struct OverlaySessionTests {
         #expect(panels.allSatisfy { !$0.isVisible })
     }
 
-    @Test func screenParametersChangeDuringCaptureCancelsIt() async {
+    @Test func screenParametersChangeDuringCaptureCancelsIt() async throws {
         let gate = CaptureGate()
         let harness = CoordinatorHarness(provider: ScriptedCaptureProvider(gate: gate))
         harness.coordinator.requestCapture(from: .hotkey)
 
         harness.notifications.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
         await gate.open()
-        try? await Task.sleep(for: .milliseconds(30))
+        let task = try #require(harness.coordinator.captureTask, "kept after cancel so tests can await it")
+        await task.value   // the late result has been handled
 
         #expect(harness.coordinator.phase == .idle)
         #expect(harness.madeOverlays.isEmpty)

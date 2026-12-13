@@ -24,10 +24,14 @@ enum ShellUI {
     }
 
     /// Fresh defaults (so onboarding shows) and fake capture, with a fixed permission answer.
+    /// `-UITestStubLoginItem`: onboarding's pre-checked "Start at login" must not register the
+    /// test build as a real login item when a test clicks Done.
     @MainActor
     static func launch(permission: String = "granted", extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-UITestFakeCapture", "-UITestPermission", permission, "-UITestResetDefaults"] + extra
+        app.launchArguments = [
+            "-UITestFakeCapture", "-UITestPermission", permission, "-UITestResetDefaults", "-UITestStubLoginItem",
+        ] + extra
         app.launch()
         return app
     }
@@ -36,10 +40,8 @@ enum ShellUI {
     @MainActor
     static func chooseStatusMenuItem(_ id: String, in app: XCUIApplication) throws {
         let statusItem = app.statusItems.firstMatch
-        guard statusItem.waitForExistence(timeout: TIMEOUT) else {
-            throw XCTSkip("status item not reachable (Shell not wired yet, or no accessibility approval)")
-        }
-        statusItem.click()
+        let isShown = statusItem.waitForExistence(timeout: TIMEOUT)
+        try XCTUnwrap(isShown ? statusItem : nil, "status item not found").click()
         let item = app.menuItems[id]
         XCTAssertTrue(item.waitForExistence(timeout: TIMEOUT), "menu item \(id)")
         item.click()

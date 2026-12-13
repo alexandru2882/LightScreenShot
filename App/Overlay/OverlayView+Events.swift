@@ -30,11 +30,17 @@ extension OverlayView {
         refreshChrome()
     }
 
-    /// Becomes key and the active display unless the colour panel is visible (E5).
+    /// Becomes key and the active display unless the colour panel is visible (E5) or a text box is
+    /// open on another display (its window keeps the keyboard).
     func pointerEntered() {
-        guard !isColorPanelVisible() else { return }
+        guard !isColorPanelVisible(), !isTextBoxOpenElsewhere else { return }
         requestKey(window)
         onAction(.activateDisplay(displayID))
+    }
+
+    private var isTextBoxOpenElsewhere: Bool {
+        guard let draft = state?.textDraft else { return false }
+        return draft.displayID != displayID
     }
 
     override func cursorUpdate(with event: NSEvent) {

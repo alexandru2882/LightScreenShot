@@ -35,6 +35,31 @@ import Testing
         #expect(s.activeDisplayID == nil)
     }
 
+    @Test func initialStateCarriesWidthAndFontSizeOfTheAppRun() {
+        let s = EditorState.initial(
+            captures: [:], screens: [F.mainID: F.bounds], color: .defaultRed, lineWidth: 10, fontSize: 40)
+        #expect(s.lineWidth == 10)
+        #expect(s.fontSize == 40)
+        #expect(s.tool == nil)
+        #expect(s.selection == nil)
+        #expect(s.history == History(AnnotationDocument.empty))
+    }
+
+    @Test func initialStateClampsCarriedWidthAndFontSize() {
+        let low = EditorState.initial(captures: [:], screens: [:], color: .defaultRed, lineWidth: 0, fontSize: 1)
+        let high = EditorState.initial(captures: [:], screens: [:], color: .defaultRed, lineWidth: 999, fontSize: 999)
+        #expect(low.lineWidth == CoreConstants.LINE_WIDTH_RANGE.lowerBound)
+        #expect(low.fontSize == CoreConstants.FONT_SIZE_RANGE.lowerBound)
+        #expect(high.lineWidth == CoreConstants.LINE_WIDTH_RANGE.upperBound)
+        #expect(high.fontSize == CoreConstants.FONT_SIZE_RANGE.upperBound)
+    }
+
+    @Test func initialStateWithoutWidthAndFontSizeUsesDefaults() {
+        let s = EditorState.initial(captures: [:], screens: [:], color: .defaultRed)
+        #expect(s.lineWidth == CoreConstants.DEFAULT_LINE_WIDTH)
+        #expect(s.fontSize == CoreConstants.DEFAULT_FONT_SIZE)
+    }
+
     @Test func captureScaleSnapsSelection() throws {
         let image = try #require(EditorFixture.image(width: 1600, height: 1200))
         let display = CapturedDisplay(screen: ScreenDescriptor(displayID: F.mainID, frame: F.bounds), image: image)

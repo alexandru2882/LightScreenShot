@@ -24,6 +24,11 @@ struct AppEnvironmentWiringTests {
         #expect(environment.alerts is AlertPresenter)
     }
 
+    /// UI tests must never register the test build as a real login item.
+    @Test func stubLoginItemArgumentReplacesTheLoginItemService() {
+        #expect(live(["App", "-UITestStubLoginItem"]).launchAtLogin is StubLaunchAtLogin)
+    }
+
     @Test func withoutOverrideThePermissionCheckIsReal() {
         #expect(live().permission is PermissionService)
     }

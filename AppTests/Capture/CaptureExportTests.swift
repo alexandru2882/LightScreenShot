@@ -75,6 +75,36 @@ struct CaptureExportTests {
         #expect(harness.seams.exporter.actions == [.share(anchor: anchor)])
     }
 
+    /// A chosen service shows its own UI after the picker returns; focus must stay with it.
+    @Test func shareWithChosenServiceDoesNotRestoreThePreviousApp() async throws {
+        let (harness, overlay) = try await editedHarness()
+
+        overlay.send(.export(.share))
+
+        #expect(await waitUntil { harness.coordinator.phase == .idle })
+        #expect(harness.activation.events == ["activate"])
+    }
+
+    @Test func dismissedSharePickerRestoresThePreviousApp() async throws {
+        let (harness, overlay) = try await editedHarness()
+        harness.seams.exporter.result = .success(.cancelled)
+
+        overlay.send(.export(.share))
+
+        #expect(await waitUntil { harness.coordinator.phase == .idle })
+        #expect(harness.activation.events == ["activate", "restore"])
+    }
+
+    @Test func failedShareRestoresThePreviousApp() async throws {
+        let (harness, overlay) = try await editedHarness()
+        harness.seams.exporter.result = .failure(.encodeFailed)
+
+        overlay.send(.export(.share))
+
+        #expect(await waitUntil { harness.coordinator.phase == .idle })
+        #expect(harness.activation.events == ["activate", "restore"])
+    }
+
     @Test func shareWithoutButtonAnchorsOnTheSelectionInScreenCoordinates() async throws {
         let (harness, overlay) = try await editedHarness()
 

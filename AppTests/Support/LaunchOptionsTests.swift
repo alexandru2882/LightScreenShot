@@ -18,6 +18,11 @@ struct LaunchOptionsTests {
         #expect(options.startCapture)
     }
 
+    @Test func stubLoginItemArgumentIsParsed() {
+        #expect(LaunchOptions.parse(arguments: ["App", "-UITestStubLoginItem"], environment: [:]).stubLoginItem)
+        #expect(!LaunchOptions.standard.stubLoginItem)
+    }
+
     @Test func permissionGrantedIsParsed() {
         let options = LaunchOptions.parse(arguments: ["App", "-UITestPermission", "granted"], environment: [:])
         #expect(options.permissionOverride == .granted)

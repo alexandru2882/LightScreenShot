@@ -61,7 +61,7 @@ struct CaptureCoordinatorTests {
         #expect(harness.seams.alerts.presented.isEmpty)
     }
 
-    @Test func cancelDuringCaptureDiscardsResult() async {
+    @Test func cancelDuringCaptureDiscardsResult() async throws {
         let gate = CaptureGate()
         let harness = CoordinatorHarness(provider: ScriptedCaptureProvider(gate: gate))
 
@@ -69,7 +69,8 @@ struct CaptureCoordinatorTests {
         harness.coordinator.cancel()
         #expect(harness.coordinator.phase == .idle)
         await gate.open()
-        try? await Task.sleep(for: .milliseconds(50))
+        let task = try #require(harness.coordinator.captureTask, "kept after cancel so tests can await it")
+        await task.value   // the late result has been handled
 
         #expect(harness.coordinator.phase == .idle)
         #expect(harness.madeOverlays.isEmpty)
@@ -152,6 +153,36 @@ struct CaptureCoordinatorTests {
         let options = try #require(harness.lastOverlay?.shownOptions.first)
         #expect(options.saveAt1x)
         #expect(options.showsShareButton == OverlayOptions.isShareCompiledIn)
+    }
+
+    /// Plan §3.8, §10 #5, H13: width and font size last for the app run, are never saved.
+    @Test func widthAndFontSizeSurviveAcrossSessionsButNotRelaunch() async throws {
+        let harness = CoordinatorHarness()
+        #expect(await harness.startEditing())
+        let first = try #require(harness.lastOverlay)
+        first.send(.command(.adjustWidth(by: 7)))
+        first.send(.adjustFontSize(by: 16))
+        first.send(.command(.escape))
+
+        #expect(await harness.startEditing())
+        let second = try #require(harness.lastOverlay)
+        #expect(second.shownStates.first?.lineWidth == 10)
+        #expect(second.shownStates.first?.fontSize == 40)
+        second.send(.command(.adjustWidth(by: 2)))
+        second.send(.mouseDown(displayID: 1, point: CGPoint(x: 10, y: 10), clickCount: 1))
+        second.send(.mouseDragged(CGPoint(x: 60, y: 60)))
+        second.send(.mouseUp(CGPoint(x: 60, y: 60)))
+        second.send(.command(.copy))
+        #expect(await waitUntil { harness.coordinator.phase == .idle })
+
+        #expect(await harness.startEditing())
+        #expect(harness.lastOverlay?.shownStates.first?.lineWidth == 12)
+        #expect(harness.lastOverlay?.shownStates.first?.fontSize == 40)
+
+        let relaunched = CoordinatorHarness()
+        #expect(await relaunched.startEditing())
+        #expect(relaunched.lastOverlay?.shownStates.first?.lineWidth == CoreConstants.DEFAULT_LINE_WIDTH)
+        #expect(relaunched.lastOverlay?.shownStates.first?.fontSize == CoreConstants.DEFAULT_FONT_SIZE)
     }
 
     @Test func requestAfterSessionEndsStartsANewSession() async {

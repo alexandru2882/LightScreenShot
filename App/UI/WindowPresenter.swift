@@ -5,7 +5,8 @@ import SwiftUI
 /// Opens Preferences, About and onboarding as plain `NSWindow`s hosting SwiftUI views
 /// (plan §3.2, C9, D3). Each window is created once and brought forward on later calls; the
 /// app activates but stays `.accessory`. Closing Preferences by any path (close button,
-/// Cmd+W, app deactivation) re-asserts the hotkey (NR-1).
+/// Cmd+W, app deactivation) re-asserts the hotkey (NR-1). When the app becomes active again,
+/// open Preferences and onboarding re-read live status (changes made in System Settings, §4.1).
 final class WindowPresenter: NSObject, WindowPresenting, NSWindowDelegate, MainMenuBuilder.Actions {
     /// Collaborators with production defaults; tests pass fakes.
     struct Services {
@@ -23,6 +24,7 @@ final class WindowPresenter: NSObject, WindowPresenting, NSWindowDelegate, MainM
     private let services: Services
     private let loginItem: LoginItemModel
     private var resignObserver: NSObjectProtocol?
+    private var activeObserver: NSObjectProtocol?
 
     private(set) var preferencesWindow: NSWindow?
     private(set) var aboutWindow: NSWindow?
@@ -44,6 +46,7 @@ final class WindowPresenter: NSObject, WindowPresenting, NSWindowDelegate, MainM
         self.loginItem = LoginItemModel(service: launchAtLogin, settings: services.settings)
         super.init()
         observeDeactivation()
+        observeActivation()
     }
 
     /// True while the onboarding window is on screen (reopen should not capture then, A6).
@@ -143,6 +146,19 @@ final class WindowPresenter: NSObject, WindowPresenting, NSWindowDelegate, MainM
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.applicationDidResignActive() }
         }
+    }
+
+    private func observeActivation() {
+        activeObserver = services.notificationCenter.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: nil
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.applicationDidBecomeActive() }
+        }
+    }
+
+    private func applicationDidBecomeActive() {
+        if preferencesWindow?.isVisible == true { preferencesModel?.refresh() }
+        if isOnboardingVisible { onboardingModel?.refresh() }
     }
 
     private func applicationDidResignActive() {

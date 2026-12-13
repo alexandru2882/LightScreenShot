@@ -43,9 +43,16 @@ final class CaptureCoordinator: CaptureRequesting {
     let preferences: PreferencesStore
     let environment: Environment
 
+    /// Line width and font size of the last session: they last for the app run and are never
+    /// saved (plan §3.8, §10 #5, H13). In memory only.
+    private(set) var lastLineWidth = CoreConstants.DEFAULT_LINE_WIDTH
+    private(set) var lastFontSize = CoreConstants.DEFAULT_FONT_SIZE
+
     /// Incremented whenever a session starts or ends, so late results of an old session are dropped.
     private var sessionID = 0
-    private var captureTask: Task<Void, Never>?
+    /// The latest capture; cancelled when the session ends but kept, so tests can await the
+    /// handling of a late result.
+    private(set) var captureTask: Task<Void, Never>?
     private var timeoutTask: Task<Void, Never>?
     private var screenObserver: (any NSObjectProtocol)?
     var overlay: (any OverlayPresenting)?
@@ -138,7 +145,9 @@ final class CaptureCoordinator: CaptureRequesting {
     private func beginEditing(_ displays: [CapturedDisplay]) {
         let captures = Dictionary(displays.map { ($0.screen.displayID, $0) }) { first, _ in first }
         let bounds = captures.mapValues { CGRect(origin: .zero, size: $0.screen.frame.size) }
-        let initial = EditorState.initial(captures: captures, screens: bounds, color: preferences.annotationColor)
+        let initial = EditorState.initial(
+            captures: captures, screens: bounds, color: preferences.annotationColor,
+            lineWidth: lastLineWidth, fontSize: lastFontSize)
         state = initial
         phase = .editing
         let overlay = environment.makeOverlay()
@@ -150,7 +159,6 @@ final class CaptureCoordinator: CaptureRequesting {
     private func stopCaptureTasks() {
         captureTask?.cancel()
         timeoutTask?.cancel()
-        captureTask = nil
         timeoutTask = nil
     }
 
@@ -208,9 +216,12 @@ final class CaptureCoordinator: CaptureRequesting {
         cancel()
     }
 
-    /// Assigns a new editor state; used by the editing extension.
+    /// Assigns a new editor state and remembers its width and font size for the next session,
+    /// so every exit path (export, cancel, screen change) carries them over.
     func assign(_ newState: EditorState) {
         state = newState
+        lastLineWidth = newState.lineWidth
+        lastFontSize = newState.fontSize
     }
 
     func setPhase(_ newPhase: CapturePhase) {
