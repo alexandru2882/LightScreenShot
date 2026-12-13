@@ -1,0 +1,25 @@
+// Base build configuration, applied at project level to every target and configuration.
+//
+// APP_NAME and BUNDLE_ID are the one place to rename the app (plan §3.3, §7.1).
+// scripts/config.sh reads them from here: keep each on its own line as `KEY = value`.
+
+APP_NAME = LightScreenShot
+BUNDLE_ID = com.lex.lightscreenshot
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Platform: Apple silicon only, macOS 14 Sonoma or later (plan §3.2).
+SDKROOT = macosx
+MACOSX_DEPLOYMENT_TARGET = 14.0
+ARCHS = arm64
+VALID_ARCHS = arm64
+
+// Swift 6 language mode with complete strict concurrency (plan §3.7).
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+
+// Signing: ad-hoc by default so builds need no certificate.
+// scripts/sign.sh re-signs release builds (SIGN_MODE=adhoc|selfsigned|developer-id).
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
