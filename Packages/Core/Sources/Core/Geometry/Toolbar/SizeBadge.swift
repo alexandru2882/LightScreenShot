@@ -28,18 +28,12 @@ public enum SizeBadge {
         let above = CGPoint(x: sel.minX, y: sel.maxY + offset)
         let inside = CGPoint(x: sel.minX + offset, y: sel.maxY - offset - badgeSize.height)
         let fitsAbove = bounds.contains(CGRect(origin: above, size: badgeSize))
-        return clamp(fitsAbove ? above : inside, size: badgeSize, into: bounds)
+        return CGRect(origin: fitsAbove ? above : inside, size: badgeSize).keptInside(bounds).origin
     }
 
     private static func pixels(_ value: CGFloat, _ factor: CGFloat) -> Int {
         let product = Double((value * factor).rounded())
         guard product.isFinite else { return 0 }
         return Int(product.clamped(to: 0...maxDisplayedValue))
-    }
-
-    private static func clamp(_ point: CGPoint, size: CGSize, into bounds: CGRect) -> CGPoint {
-        let maxX = max(bounds.minX, bounds.maxX - size.width)
-        let maxY = max(bounds.minY, bounds.maxY - size.height)
-        return CGPoint(x: point.x.clamped(to: bounds.minX...maxX), y: point.y.clamped(to: bounds.minY...maxY))
     }
 }

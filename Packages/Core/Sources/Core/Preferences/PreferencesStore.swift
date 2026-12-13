@@ -96,7 +96,6 @@ public struct PreferencesStore: Sendable {
     }
 
     private static func sanitizedQuality(_ value: Double?) -> Double {
-        guard let value, value.isFinite else { return PreferenceDefaults.jpegQuality }
-        return value.clamped(to: PreferenceDefaults.JPEG_QUALITY_RANGE)
+        ImageFormat.effectiveJPEGQuality(value)
     }
 }

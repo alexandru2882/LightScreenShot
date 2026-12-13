@@ -50,7 +50,7 @@ import UniformTypeIdentifiers
             return
         }
         let golden = try #require(Self.loadGolden(name), "missing Golden/\(name).png; run with RECORD_GOLDEN=1")
-        #expect(golden.width == rendered.width && golden.height == rendered.height)
+        try #require(golden.width == rendered.width && golden.height == rendered.height, "golden size mismatch")
         if tool == .text {
             let expected = try #require(golden.inkBounds())
             let actual = try #require(rendered.inkBounds())

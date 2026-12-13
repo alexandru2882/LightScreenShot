@@ -37,8 +37,14 @@ public enum ImageFormat: Equatable, Sendable {
         case .png:
             return nil
         case .jpeg(let raw):
-            guard raw.isFinite else { return Self.DEFAULT_JPEG_QUALITY }
-            return raw.clamped(to: Self.JPEG_QUALITY_RANGE)
+            return Self.effectiveJPEGQuality(raw)
         }
+    }
+
+    /// JPEG quality actually used for `raw`: missing or non-finite falls back to
+    /// `DEFAULT_JPEG_QUALITY`, anything else is clamped to `JPEG_QUALITY_RANGE`.
+    public static func effectiveJPEGQuality(_ raw: Double?) -> Double {
+        guard let raw, raw.isFinite else { return DEFAULT_JPEG_QUALITY }
+        return raw.clamped(to: JPEG_QUALITY_RANGE)
     }
 }

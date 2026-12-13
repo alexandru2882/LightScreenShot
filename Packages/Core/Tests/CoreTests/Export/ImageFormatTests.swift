@@ -22,6 +22,14 @@ import UniformTypeIdentifiers
         #expect(ImageFormat.jpeg(quality: .nan).quality == ImageFormat.DEFAULT_JPEG_QUALITY)
     }
 
+    @Test func effectiveJPEGQualitySanitizesRawValues() {
+        #expect(ImageFormat.effectiveJPEGQuality(nil) == ImageFormat.DEFAULT_JPEG_QUALITY)
+        #expect(ImageFormat.effectiveJPEGQuality(.infinity) == ImageFormat.DEFAULT_JPEG_QUALITY)
+        #expect(ImageFormat.effectiveJPEGQuality(0) == ImageFormat.JPEG_QUALITY_RANGE.lowerBound)
+        #expect(ImageFormat.effectiveJPEGQuality(2) == ImageFormat.JPEG_QUALITY_RANGE.upperBound)
+        #expect(ImageFormat.effectiveJPEGQuality(0.5) == 0.5)
+    }
+
     @Test func defaultJPEGUsesDefaultQuality() {
         #expect(ImageFormat.DEFAULT_JPEG_QUALITY == 0.9)
         #expect(ImageFormat.defaultJPEG == .jpeg(quality: 0.9))
