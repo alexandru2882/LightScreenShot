@@ -2,11 +2,6 @@ import CoreGraphics
 
 /// A keyboard command for the capture overlay (plan §4.5, report §4.6).
 public enum OverlayCommand: Equatable, Sendable {
-    /// Arrow key direction.
-    public enum Arrow: Equatable, Sendable {
-        case left, right, up, down
-    }
-
     /// Two-stage Esc: deselect the tool (committing open text), else cancel.
     case escape
     case copy, save, print, close
@@ -14,8 +9,9 @@ public enum OverlayCommand: Equatable, Sendable {
     case undo, redo
     /// Change the current line width by `by` points (clamping is the reducer's job).
     case adjustWidth(by: CGFloat)
+    /// Arrow direction is Geometry's `ArrowKey`, so it maps 1:1 onto `SelectionEvent.arrow`.
     /// Plain arrow moves the selection; `resize` (Shift) moves the right/bottom edge.
-    case arrow(Arrow, resize: Bool, isRepeat: Bool)
+    case arrow(ArrowKey, resize: Bool, isRepeat: Bool)
     /// A removed original shortcut (Cmd+D upload, Cmd+E web edit): the app beeps.
     case unsupported
 }
@@ -59,7 +55,7 @@ public enum KeyCommandMap {
         KeyCode.ANSI_MINUS: .adjustWidth(by: -WIDTH_STEP),
     ]
 
-    private static let arrowKeys: [UInt16: OverlayCommand.Arrow] = [
+    private static let arrowKeys: [UInt16: ArrowKey] = [
         KeyCode.LEFT_ARROW: .left,
         KeyCode.RIGHT_ARROW: .right,
         KeyCode.UP_ARROW: .up,

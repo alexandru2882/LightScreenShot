@@ -24,8 +24,10 @@ public enum StoredImageFormat: String, CaseIterable, Sendable {
 /// Default values of the stored preferences (plan §3.9).
 public enum PreferenceDefaults {
     public static let imageFormat = StoredImageFormat.png
-    public static let jpegQuality = 0.9
-    public static let JPEG_QUALITY_RANGE: ClosedRange<Double> = 0.1...1.0
+    /// Same value as `ImageFormat.DEFAULT_JPEG_QUALITY` (Export owns it).
+    public static let jpegQuality = ImageFormat.DEFAULT_JPEG_QUALITY
+    /// Same range as `ImageFormat.JPEG_QUALITY_RANGE` (Export owns it).
+    public static let JPEG_QUALITY_RANGE = ImageFormat.JPEG_QUALITY_RANGE
     public static let saveAt1x = false
     public static let annotationColor = RGBAColor.defaultRed
     public static let showShareButton = false

@@ -42,6 +42,19 @@ public struct PreferencesStore: Sendable {
         nonmutating set { defaults.set(Self.sanitizedQuality(newValue), forKey: PreferenceKeys.jpegQuality) }
     }
 
+    /// The stored format and quality as the Export module's `ImageFormat` (read-only bridge).
+    public var exportFormat: ImageFormat {
+        switch imageFormat {
+        case .png: .png
+        case .jpeg: .jpeg(quality: jpegQuality)
+        }
+    }
+
+    /// The stored "Save at 1x" choice as the Export module's `OutputScale`.
+    public var outputScale: OutputScale {
+        saveAt1x ? .oneX : .native
+    }
+
     public var saveAt1x: Bool {
         get { bool(PreferenceKeys.saveAt1x, default: PreferenceDefaults.saveAt1x) }
         nonmutating set { defaults.set(newValue, forKey: PreferenceKeys.saveAt1x) }

@@ -102,6 +102,23 @@ private func withStore(_ body: (PreferencesStore, UserDefaults) throws -> Void) 
         }
     }
 
+    @Test func bridgesToExportTypes() throws {
+        try withStore { store, _ in
+            #expect(store.exportFormat == .png)
+            #expect(store.outputScale == .native)
+            store.imageFormat = .jpeg
+            store.jpegQuality = 0.4
+            store.saveAt1x = true
+            #expect(store.exportFormat == .jpeg(quality: 0.4))
+            #expect(store.outputScale == .oneX)
+        }
+    }
+
+    @Test func defaultsMatchExportConstants() {
+        #expect(PreferenceDefaults.jpegQuality == ImageFormat.DEFAULT_JPEG_QUALITY)
+        #expect(PreferenceDefaults.JPEG_QUALITY_RANGE == ImageFormat.JPEG_QUALITY_RANGE)
+    }
+
     @Test func storesShareTheSameDefaults() throws {
         try withStore { store, defaults in
             let other = PreferencesStore(defaults: defaults)
