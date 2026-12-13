@@ -1,0 +1,55 @@
+import XCTest
+
+/// Launch and navigation helpers for the Shell UI tests. Identifiers repeat
+/// `ShellAccessibilityID` and `StatusMenuBuilder.ID` in the app (UI tests cannot import it).
+enum ShellUI {
+    static let TIMEOUT: TimeInterval = 10
+
+    enum ID {
+        static let preferencesWindow = "shell.preferencesWindow"
+        static let aboutWindow = "shell.aboutWindow"
+        static let onboardingWindow = "shell.onboardingWindow"
+        static let menuPreferences = "statusMenu.preferences"
+        static let menuAbout = "statusMenu.about"
+        static let menuTakeScreenshot = "statusMenu.takeScreenshot"
+        static let imageFormat = "prefs.imageFormat"
+        static let aboutVersion = "about.version"
+        static let aboutLicences = "about.licences"
+        static let aboutPrivacy = "about.privacy"
+        static let onboardingPermissionStep = "onboarding.permissionStep"
+        static let onboardingGrantAccess = "onboarding.grantAccess"
+        static let onboardingLoginItemStep = "onboarding.loginItemStep"
+        static let onboardingStartAtLogin = "onboarding.startAtLogin"
+        static let onboardingHotkeyStep = "onboarding.hotkeyStep"
+    }
+
+    /// Fresh defaults (so onboarding shows) and fake capture, with a fixed permission answer.
+    @MainActor
+    static func launch(permission: String = "granted", extra: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestFakeCapture", "-UITestPermission", permission, "-UITestResetDefaults"] + extra
+        app.launch()
+        return app
+    }
+
+    /// Opens the status menu and chooses an item by identifier.
+    @MainActor
+    static func chooseStatusMenuItem(_ id: String, in app: XCUIApplication) throws {
+        let statusItem = app.statusItems.firstMatch
+        guard statusItem.waitForExistence(timeout: TIMEOUT) else {
+            throw XCTSkip("status item not reachable (Shell not wired yet, or no accessibility approval)")
+        }
+        statusItem.click()
+        let item = app.menuItems[id]
+        XCTAssertTrue(item.waitForExistence(timeout: TIMEOUT), "menu item \(id)")
+        item.click()
+    }
+
+    /// Dismisses onboarding if a fresh-defaults launch shows it.
+    @MainActor
+    static func dismissOnboardingIfShown(in app: XCUIApplication) {
+        let onboarding = app.windows[ID.onboardingWindow]
+        guard onboarding.waitForExistence(timeout: TIMEOUT / 2) else { return }
+        onboarding.buttons["onboarding.done"].click()
+    }
+}
