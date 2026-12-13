@@ -12,3 +12,9 @@ DERIVED_DATA="$ROOT_DIR/build/DerivedData"
 DESTINATION='platform=macOS,arch=arm64'
 ARCHIVE="$ROOT_DIR/build/$APP_NAME.xcarchive"
 BUILT_APP="$ARCHIVE/Products/Applications/$APP_NAME.app"
+ENTITLEMENTS="$ROOT_DIR/Config/$APP_NAME.entitlements"
+
+# Shared helpers for the packaging scripts.
+die() { echo "error: $*" >&2; exit 1; }
+require_app() { [[ -d "$1" ]] || die "app not found: $1 (run ./scripts/build.sh first)"; }
+timestamp() { date +%Y%m%d-%H%M%S; }
