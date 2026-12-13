@@ -17,9 +17,11 @@ final class PreferencesUITests: XCTestCase {
         XCTAssertTrue(about.waitForExistence(timeout: ShellUI.TIMEOUT))
         let version = about.staticTexts[ShellUI.ID.aboutVersion]
         XCTAssertTrue(version.exists)
-        XCTAssertTrue(version.label.hasPrefix("Version "))
-        XCTAssertTrue(about.staticTexts.containing(NSPredicate(format: "label CONTAINS 'KeyboardShortcuts'")).firstMatch.exists)
-        XCTAssertTrue(about.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Permission is hereby granted'")).firstMatch.exists)
+        XCTAssertTrue(ShellUI.text(of: version).hasPrefix("Version "), ShellUI.text(of: version))
+        for fragment in ["KeyboardShortcuts", "Permission is hereby granted"] {
+            let predicate = NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", fragment, fragment)
+            XCTAssertTrue(about.staticTexts.matching(predicate).firstMatch.exists, fragment)
+        }
     }
 
     /// Needs the Capture + Overlay module: skipped until the overlay appears.

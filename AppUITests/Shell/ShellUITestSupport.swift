@@ -45,6 +45,13 @@ enum ShellUI {
         item.click()
     }
 
+    /// A SwiftUI `Text`'s string: macOS exposes it as the value, sometimes as the label.
+    @MainActor
+    static func text(of element: XCUIElement) -> String {
+        let value = element.value as? String ?? ""
+        return value.isEmpty ? element.label : value
+    }
+
     /// Dismisses onboarding if a fresh-defaults launch shows it.
     @MainActor
     static func dismissOnboardingIfShown(in app: XCUIApplication) {

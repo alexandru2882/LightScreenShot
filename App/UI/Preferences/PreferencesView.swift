@@ -6,6 +6,8 @@ import SwiftUI
 /// covered by UI tests. One of the two files allowed to import KeyboardShortcuts (D1).
 struct PreferencesView: View {
     private static let WIDTH: CGFloat = 440
+    /// A grouped `Form` scrolls and reports no ideal height, so the window needs one.
+    private static let HEIGHT: CGFloat = 470
     private static let QUALITY_STEP = 0.05
 
     @Bindable var model: PreferencesModel
@@ -17,7 +19,7 @@ struct PreferencesView: View {
             Section("General") { generalRows }
         }
         .formStyle(.grouped)
-        .frame(width: Self.WIDTH)
+        .frame(width: Self.WIDTH, height: Self.HEIGHT)
         // Library alerts are replaced by inline messages from the model (C7).
         .keyboardShortcutsConflictPolicy(.allowAll)
     }
