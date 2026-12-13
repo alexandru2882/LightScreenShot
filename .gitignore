@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+.build-*/
+.swiftpm/
+build/
+DerivedData/
+xcuserdata/
+*.xcresult
+# Reference copy of the original third-party app; not redistributed
+OriginalFile/
