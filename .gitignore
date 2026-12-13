@@ -8,3 +8,6 @@ xcuserdata/
 *.xcresult
 # Reference copy of the original third-party app; not redistributed
 OriginalFile/
+
+# Agent worktrees
+.claude/worktrees/
