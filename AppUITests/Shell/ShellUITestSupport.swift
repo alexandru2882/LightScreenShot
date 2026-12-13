@@ -52,11 +52,18 @@ enum ShellUI {
         return value.isEmpty ? element.label : value
     }
 
+    /// Clicks the element's centre. Element clicks inside a SwiftUI grouped `Form` fail with
+    /// "Unable to find hit point for ScrollView" while the accessory app is not frontmost.
+    @MainActor
+    static func click(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+    }
+
     /// Dismisses onboarding if a fresh-defaults launch shows it.
     @MainActor
     static func dismissOnboardingIfShown(in app: XCUIApplication) {
         let onboarding = app.windows[ID.onboardingWindow]
         guard onboarding.waitForExistence(timeout: TIMEOUT / 2) else { return }
-        onboarding.buttons["onboarding.done"].click()
+        click(onboarding.buttons["onboarding.done"])
     }
 }

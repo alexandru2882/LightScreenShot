@@ -36,8 +36,11 @@ final class PreferencesUITests: XCTestCase {
         XCTAssertTrue(prefs.waitForExistence(timeout: ShellUI.TIMEOUT))
         let format = prefs.popUpButtons[ShellUI.ID.imageFormat]
         XCTAssertTrue(format.waitForExistence(timeout: ShellUI.TIMEOUT))
-        format.click()
-        app.menuItems["JPEG"].click()
+        ShellUI.click(format)
+        let jpeg = app.menuItems["JPEG"]
+        XCTAssertTrue(jpeg.waitForExistence(timeout: ShellUI.TIMEOUT))
+        jpeg.click()
+        XCTAssertEqual(format.value as? String, "JPEG")
         prefs.typeKey("w", modifierFlags: .command)
 
         try ShellUI.chooseStatusMenuItem(ShellUI.ID.menuTakeScreenshot, in: app)
