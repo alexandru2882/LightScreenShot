@@ -11,3 +11,6 @@ OriginalFile/
 
 # Agent worktrees
 .claude/worktrees/
+
+# Private reverse-engineering notes (kept locally, not published)
+REVERSE_ENGINEERING.md
